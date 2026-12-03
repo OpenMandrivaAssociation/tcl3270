@@ -6,7 +6,6 @@ License:	MIT
 Group:		Terminals
 URL:		https://x3270.sourceforge.net
 Source0:	http://downloads.sourceforge.net/project/x3270/x3270/%version/suite3270-%version.tgz
-Requires:	x3270 <= %{version}
 BuildRequires:	autoconf
 BuildRequires:	automake
 BuildRequires:	libtool-base
@@ -23,6 +22,13 @@ fields, color xterm emulation, highly configurable
 
 %prep
 %setup -q -n %{name}-3.3
+# Tcl 9 dropped the CONST macro. Tcl_AppInit is called before it is defined,
+# which C23 rejects. Tcl_SplitList writes a Tcl_Size, not an int.
+sed -i \
+	-e 's/Tcl_Obj \*CONST objv\[\]/Tcl_Obj *const objv[]/' \
+	-e 's/int tcl_argc;/Tcl_Size tcl_argc;/' \
+	tcl3270.c
+sed -i 's/^int$/int Tcl_AppInit(Tcl_Interp *interp);\n\nint/' tcl3270.c
 
 %build
 
